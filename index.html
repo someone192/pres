@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Робот-погрузчик • 2026</title>
+
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --text: #e5e7eb;
+      --accent: #38bdf8;
+      --card: #111827;
+      --border: #1f2937;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    .slides-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 4vmin 6vmin 8vmin; /* Увеличенный bottom padding для кнопок */
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: clamp(3.2rem, 9vw, 6.5rem);
+      font-weight: 800;
+      margin-bottom: 0.3em;
+      background: linear-gradient(90deg, #60a5fa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      color: var(--accent);
+      margin: 0.4em 0 1em;
+    }
+
+    p, .formula {
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      line-height: 1.5;
+      max-width: 85ch;
+    }
+
+    .formula {
+      font-family: 'Courier New', monospace;
+      background: rgba(255,255,255,0.04);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 1.2rem 0;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 1.5rem; /* Выше, чтобы не загораживать */
+      right: 1.5rem;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 1.5rem;
+      z-index: 100;
+    }
+
+    .dot-nav {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.8rem;
+      z-index: 100;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4b5563;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.4);
+    }
+
+    button {
+      padding: 1rem 1.8rem;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.9; /* Полупрозрачные по умолчанию */
+    }
+
+    button:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .prev { background: #1f2937; color: white; }
+    .next { background: #1e40af; color: white; }
+    .start { background: #047857; color: white; font-weight: bold; }
+
+    #threeContainer,
+    #algoCanvas {
+      width: 90vw;
+      max-width: 1200px;
+      height: 60vh;
+      max-height: 70vh;
+      background: #0f172a;
+      border-radius: 16px;
+      margin: 2rem auto;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+
+    #algoText {
+      font-size: 1.4rem;
+      min-height: 2.2em;
+      margin-top: 1.5rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 768px) {
+      .controls { gap: 1rem; bottom: 3rem; }
+      button { padding: 0.8rem 1.2rem; font-size: 1rem; }
+      .slide { padding: 3vmin 4vmin 10vmin; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="slides-container">
+  <!-- Слайд 1 – Вступление -->
+  <div class="slide active">
+    <h1>Робот-погрузчик</h1>
+    <h2>Оптимизация центра тяжести грузовика</h2>
+    <p style="margin:2rem 0 1rem;">
+      Автономная система погрузки с интеллектуальным распределением массы
+    </p>
+    <p>Жадный алгоритм + имитация отжига</p>
+    <p style="margin-top:3rem; font-size:1.3rem; opacity:0.8;">
+      Масштабирование до промышленных комплексов 20–40 м
+    </p>
+  </div>
+
+  <!-- Слайд 2 – 3D-модель -->
+  <div class="slide">
+    <h2>3D-модель погрузочной платформы</h2>
+    <div id="threeContainer"></div>
+    <p style="margin-top:1.5rem;">
+      Зоны как их видит робот
+    </p>
+  </div>
+
+  <!-- Слайд 3 – Алгоритм -->
+  <div class="slide">
+    <h2>Алгоритм оптимального размещения грузов</h2>
+    <button class="start" onclick="startAlgorithm()">ЗАПУСТИТЬ ДЕМОНСТРАЦИЮ</button>
+    <canvas id="algoCanvas" width="1000" height="500"></canvas>
+    <p id="algoText">Нажмите кнопку, чтобы увидеть жадное размещение и имитацию отжига</p>
+  </div>
+
+  <!-- Слайд 4 – Экономика -->
+  <div class="slide">
+    <h2>Экономическая эффективность</h2>
+    <div class="formula">F = R × L × P</div>
+    <p style="margin:0.8rem 0 2rem;">
+      R — расход топлива (л/100 км)<br>
+      L — годовой пробег (км)<br>
+      P — цена дизеля (₽/л)
+    </p>
+
+    <div class="formula">Экономия = F × k &nbsp;&nbsp; (k ≈ 0.03–0.05)</div>
+    <p style="margin-top:2rem; font-size:1.3rem; opacity:0.9;">
+      Источники: IEA, Минтранс РФ, EEA
+    </p>
+  </div>
+
+  <!-- Слайд 5 – Экология -->
+  <div class="slide">
+    <h2>Экологический эффект</h2>
+    <div class="formula">CO₂ = ΔF × 2.68 кг/л</div>
+    <p style="margin:1.5rem 0 2rem;">
+      2.68 кг CO₂ на 1 литр сожжённого дизельного топлива
+    </p>
+    <p style="max-width:800px;">
+      Снижение расхода топлива → уменьшение выбросов парниковых газов<br>
+      + снижение риска аварий из-за неравномерной загрузки
+    </p>
+    <p style="margin-top:2.5rem; font-size:1.3rem; opacity:0.9;">
+      Источники: IPCC, NHTSA
+    </p>
+  </div>
+</div>
+
+<!-- Навигация -->
+<div class="controls">
+  <button class="prev" onclick="prevSlide()">← Назад</button>
+  <button class="next" onclick="nextSlide()">Вперёд →</button>
+</div>
+
+<div class="dot-nav"></div>
+
+<!-- Управление слайдами -->
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotContainer = document.querySelector('.dot-nav');
+  let current = 0;
+
+  // Создаём точки-индикаторы
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.classList.add('dot');
+    dot.onclick = () => goToSlide(i);
+    dotContainer.appendChild(dot);
+  });
+  const dots = document.querySelectorAll('.dot');
+
+  function updateDots() {
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  function showSlide(idx) {
+    slides[current].classList.remove('active');
+    current = (idx + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    updateDots();
+  }
+
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+  function goToSlide(i) { showSlide(i); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  updateDots();
+</script>
+
+<!-- importmap for three.js -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ─── 3D ────────────────────────────────────────────────
+  const container = document.getElementById('threeContainer');
+  if (container) {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, w / h, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 8;
+    controls.maxDistance = 35;
+    controls.autoRotate = true; // Авто-вращение
+    controls.autoRotateSpeed = 0.8; // Медленно
+
+    camera.position.set(18, 12, 22);
+    controls.target.set(0, 0, 0);
+    controls.update();
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const sun = new THREE.DirectionalLight(0xfff8e1, 1.4);
+    sun.position.set(15, 30, 18);
+    scene.add(sun);
+
+    // Платформа 5x4 (длина 12.5, ширина 10)
+    const length = 12.5; // 5 ячеек по 2.5
+    const width = 10; // 4 ячейки по 2.5
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(length, 0.8, width),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
+    );
+    scene.add(floor);
+
+    const zoneSize = 2.5;
+    const zoneMat = new THREE.MeshStandardMaterial({ color: 0x1e40af, transparent: true, opacity: 0.18 });
+
+    // Ячейки 5x4
+    for (let x = 0; x < 5; x++) {
+      for (let z = 0; z < 4; z++) {
+        const zone = new THREE.Mesh(new THREE.BoxGeometry(zoneSize*0.98, 0.15, zoneSize*0.98), zoneMat);
+        zone.position.set((x - 2) * zoneSize, 0.4, (z - 1.5) * zoneSize); // Центрировано
+        scene.add(zone);
+      }
+    }
+
+    // Борта с градиентной прозрачностью (fade upwards)
+    const wallH = 1.6;
+    const wallShader = new THREE.ShaderMaterial({
+      uniforms: {
+        color: { value: new THREE.Color(0x60a5fa) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 color;
+        varying vec2 vUv;
+        void main() {
+          float alpha = smoothstep(1.0, 0.0, vUv.y); // Fade from 1 (bottom) to 0 (top)
+          gl_FragColor = vec4(color, alpha * 0.4); // Базовая opacity 0.4
+        }
+      `,
+      transparent: true,
+      side: THREE.DoubleSide
+    });
+
+    for (let x = 0; x < 5; x++) {
+      for (let z = 0; z < 4; z++) {
+        const posX = (x - 2) * zoneSize;
+        const posZ = (z - 1.5) * zoneSize;
+        const sides = [
+          { pos: [posX, wallH/2 + 0.4, posZ - zoneSize/2], size: [zoneSize, wallH, 0.08] },
+          { pos: [posX, wallH/2 + 0.4, posZ + zoneSize/2], size: [zoneSize, wallH, 0.08] },
+          { pos: [posX - zoneSize/2, wallH/2 + 0.4, posZ], size: [0.08, wallH, zoneSize] },
+          { pos: [posX + zoneSize/2, wallH/2 + 0.4, posZ], size: [0.08, wallH, zoneSize] }
+        ];
+        sides.forEach(s => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(...s.size), wallShader);
+          wall.position.set(...s.pos);
+          scene.add(wall);
+        });
+      }
+    }
+
+    function animate3d() {
+      requestAnimationFrame(animate3d);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+      animate3d();
+
+      setTimeout(() => {
+          renderer.render(scene, camera);
+      }, 300);
+
+    window.addEventListener('resize', () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+  }
+
+  // ─── Алгоритм ────────────────────────────────────────────────
+  const canvas = document.getElementById('algoCanvas');
+  const ctx = canvas?.getContext('2d');
+  const status = document.getElementById('algoText');
+
+  if (ctx && status) {
+    const masses = [20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
+    let boxes = [];
+    let running = false;
+
+    window.startAlgorithm = () => {
+      if (running) return;
+      running = true;
+      status.textContent = 'Жадное начальное размещение...';
+
+      boxes = [];
+      const cols = 5, rows = 4;
+      const cw = canvas.width / cols;
+      const ch = canvas.height / rows;
+
+      let pos = Array.from({length:rows*cols}, (_,i) => ({
+        x: i % cols,
+        y: Math.floor(i / cols)
+      }));
+
+      pos.sort((a,b) => {
+        const da = (a.x-2)**2 + (a.y-2)**2;
+        const db = (b.x-2)**2 + (b.y-2)**2;
+        return da - db;
+      });
+
+      let idx = 0;
+      const greedy = setInterval(() => {
+        if (idx >= masses.length) {
+          clearInterval(greedy);
+          status.textContent = 'Имитация отжига...';
+          setTimeout(annealing, 1200);
+          return;
+        }
+
+        boxes.push({
+          ...pos[idx],
+          mass: masses[idx],
+          color: `hsl(${idx*18}, 70%, 65%)`
+        });
+
+        draw();
+        idx++;
+      }, 140);
+
+      function annealing() {
+        let changes = 0;
+        const maxChanges = 100;
+
+        const iv = setInterval(() => {
+          if (changes >= maxChanges) {
+            clearInterval(iv);
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(0,0,canvas.width,canvas.height);
+            status.textContent = `Завершено. Ошибка центра тяжести: ${error()}`;
+            running = false;
+            return;
+          }
+
+          const a = Math.floor(Math.random() * boxes.length);
+          const b = Math.floor(Math.random() * boxes.length);
+          if (a === b) return;
+
+          [boxes[a].x, boxes[b].x] = [boxes[b].x, boxes[a].x];
+          [boxes[a].y, boxes[b].y] = [boxes[b].y, boxes[a].y];
+
+          draw();
+          changes++;
+        }, 70);
+      }
+
+      function error() {
+        let m=0, sx=0, sy=0;
+        boxes.forEach(b => {
+          sx += b.mass * (b.x + 0.5);
+          sy += b.mass * (b.y + 0.5);
+          m += b.mass;
+        });
+        const cx = sx / m;
+        const cy = sy / m;
+        return ((cx-2.5)**2 + (cy-2)**2).toFixed(3);
+      }
+
+      function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        for (let i=0; i<=rows; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, i*ch);
+          ctx.lineTo(canvas.width, i*ch);
+          ctx.stroke();
+        }
+        for (let i=0; i<=cols; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i*cw, 0);
+          ctx.lineTo(i*cw, canvas.height);
+          ctx.stroke();
+        }
+
+        boxes.forEach(b => {
+          ctx.fillStyle = b.color;
+          ctx.fillRect(b.x*cw + 8, b.y*ch + 8, cw-16, ch-16);
+          ctx.fillStyle = 'black';
+          ctx.font = 'bold 32px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.mass, b.x*cw + cw/2, b.y*ch + ch/2);
+        });
+      }
+    };
+  }
+</script>
+
+</body>
+</html>
